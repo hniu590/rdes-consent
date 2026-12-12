@@ -6,10 +6,10 @@ import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
 //    （這些值本來就會出現在網頁裡，不是密碼；真正的保護在 firestore.rules）
 // ============================================================
 const firebaseConfig = {
-  apiKey: 'REPLACE_ME',
-  authDomain: 'REPLACE_ME.firebaseapp.com',
-  projectId: 'REPLACE_ME',
-  appId: 'REPLACE_ME',
+  apiKey: 'AIzaSyAEqByaO-1Idx-fFpIY8E7WPJx8O4LWCR8',
+  authDomain: 'rdes-consent.firebaseapp.com',
+  projectId: 'rdes-consent',
+  appId: '1:258018876273:web:4f08b7129f61837dfb74d0',
 };
 
 // 開發測試用：VITE_EMULATOR=1 npm run dev 會連到本機模擬器，不碰正式資料
