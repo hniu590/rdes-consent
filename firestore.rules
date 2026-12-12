@@ -1,0 +1,73 @@
+rules_version = '2';
+
+// 仁德國小 學生活動肖像使用授權同意書｜Firestore 安全規則
+// 重點：家長「只能新增、不能讀」；只有下面名單的管理員能讀、能刪。
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== 管理員名單（要和 src/config.ts 的 ADMIN_EMAILS 一致）=====
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in [
+          'billy20629@ms.tyc.edu.tw'
+        ];
+    }
+
+    function isInt(v, lo, hi) {
+      return v is int && v >= lo && v <= hi;
+    }
+
+    function isName(v) {
+      return v is string && v.size() >= 1 && v.size() <= 20;
+    }
+
+    // ===== 簽署基本資料 =====
+    match /signatures/{id} {
+      allow create: if request.resource.data.keys().hasOnly([
+            'schoolYear', 'consentVersion', 'grade', 'cls', 'seat',
+            'studentName', 'parentName', 'relation', 'isAgreed', 'timestamp'])
+        && request.resource.data.keys().hasAll([
+            'schoolYear', 'consentVersion', 'grade', 'cls', 'seat',
+            'studentName', 'parentName', 'relation', 'isAgreed', 'timestamp'])
+        && request.resource.data.schoolYear is string && request.resource.data.schoolYear.size() <= 5
+        && request.resource.data.consentVersion is string && request.resource.data.consentVersion.size() <= 20
+        && isInt(request.resource.data.grade, 1, 6)
+        && isInt(request.resource.data.cls, 1, 30)
+        && isInt(request.resource.data.seat, 1, 60)
+        && isName(request.resource.data.studentName)
+        && isName(request.resource.data.parentName)
+        && request.resource.data.relation in ['父親', '母親', '監護人', '其他']
+        && request.resource.data.isAgreed is bool
+        // 時間一定要是伺服器時間，不能自己填
+        && request.resource.data.timestamp == request.time
+        // 一定要同時送出簽名圖
+        && existsAfter(/databases/$(database)/documents/signatureImages/$(id));
+
+      allow read, delete: if isAdmin();
+      allow update: if false; // 送出後不能改，要改就重簽一次
+    }
+
+    // ===== 簽名圖（和 signatures 同一個 ID）=====
+    match /signatureImages/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['schoolYear', 'signature'])
+        && request.resource.data.schoolYear is string
+        && request.resource.data.signature is string
+        && request.resource.data.signature.size() < 300000
+        && request.resource.data.signature.matches('^data:image/png;base64,[A-Za-z0-9+/=]+$')
+        && existsAfter(/databases/$(database)/documents/signatures/$(id));
+
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // ===== 班級名冊（只有管理員能讀寫）=====
+    match /roster/{classId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ===== 其他一律拒絕 =====
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

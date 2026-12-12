@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#4f46e5" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <meta property="og:title" content="學生活動肖像使用授權同意書｜仁德國小" />
+    <meta property="og:description" content="家長線上簽名，約 2 分鐘完成，簽完可下載 PDF 留存。" />
+    <title>學生活動肖像使用授權同意書｜仁德國小</title>
+    <script>
+      // LINE 內建瀏覽器下載 PDF 常失敗，自動改用手機預設瀏覽器開啟
+      (function () {
+        if (/\bLine\//i.test(navigator.userAgent) && location.search.indexOf('openExternalBrowser=1') === -1) {
+          location.replace(location.href.split('#')[0] + (location.search ? '&' : '?') + 'openExternalBrowser=1' + location.hash);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
